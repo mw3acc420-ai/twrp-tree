@@ -1,0 +1,44 @@
+name: Build TWRP
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Maximize Build Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 repo
+
+      - name: Sync TWRP Minimal Manifest
+        run: |
+          mkdir -p ~/twrp && cd ~/twrp
+          git config --global user.name "builder"
+          git config --global user.email "builder@example.com"
+          git config --global color.ui false
+          repo init --depth=1 -u https://github.com -b twrp-12.1
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
+      - name: Clone Device Tree & Fix Product Prefix
+        run: |
+          git clone https://github.com ~/twrp/device/vortex/HD65_Ultra
+          cd ~/twrp/device/vortex/HD65_Ultra
+          if [ -f omni_HD65_Ultra.mk ]; then
+            mv omni_HD65_Ultra.mk twrp_HD65_Ultra.mk
+            sed -i 's/omni_HD65_Ultra/twrp_HD65_Ultra/g' *.mk *.sh 2>/dev/null || true
+          fi
+
+      - name: Compile TWRP Boot Image
+        run: |
+          cd ~/twrp
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          lunch twrp_HD65_Ultra-eng
+          mka bootimage -j$(nproc --all)
+
+      - name: Upload Compiled TWRP
+        uses: actions/upload-artifact@v4
+        with:
+          name: TWRP-HD65_Ultra-boot
+          path: ~/twrp/out/target/product/HD65_Ultra/boot.img
