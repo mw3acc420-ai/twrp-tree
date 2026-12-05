@@ -30,6 +30,8 @@ jobs:
             mv omni_HD65_Ultra.mk twrp_HD65_Ultra.mk
             sed -i 's/omni_HD65_Ultra/twrp_HD65_Ultra/g' *.mk *.sh 2>/dev/null || true
           fi
+          rm -f vendorsetup.sh
+          sed -i '/PRODUCT_STATIC_BOOT_CONTROL_HAL/d' device.mk
 
       - name: Compile TWRP Boot Image
         run: |
