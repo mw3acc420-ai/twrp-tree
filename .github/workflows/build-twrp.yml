@@ -30,6 +30,7 @@ jobs:
             mv omni_HD65_Ultra.mk twrp_HD65_Ultra.mk
             sed -i 's/omni_HD65_Ultra/twrp_HD65_Ultra/g' *.mk *.sh 2>/dev/null || true
           fi
+          sed -i 's|vendor/omni/config/common.mk|vendor/twrp/config/common.mk|g' twrp_HD65_Ultra.mk
           rm -f vendorsetup.sh
           python3 -c 'import re; f=open("device.mk"); s=f.read(); f.close(); s=re.sub(r"PRODUCT_STATIC_BOOT_CONTROL_HAL\s*[:+]?=.*?(?<!\\)\n", "", s, flags=re.S); open("device.mk","w").write(s)'
 
