@@ -34,6 +34,7 @@ jobs:
           rm -f vendorsetup.sh
           python3 -c 'import re; f=open("device.mk"); s=f.read(); f.close(); s=re.sub(r"PRODUCT_STATIC_BOOT_CONTROL_HAL\s*[:+]?=.*?(?<!\\)\n", "", s, flags=re.S); open("device.mk","w").write(s)'
           sed -i 's/0xffff8000/0x40000000/g' BoardConfig.mk
+          sed -i 's/33554404/33554432/g' BoardConfig.mk
           printf "\nBOARD_RAMDISK_USE_LZMA := true\nTW_EXTRA_LANGUAGES := false\n" >> BoardConfig.mk
 
       - name: Compile TWRP Boot Image
