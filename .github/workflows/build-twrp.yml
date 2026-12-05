@@ -33,6 +33,7 @@ jobs:
           sed -i 's|vendor/omni/config/common.mk|vendor/twrp/config/common.mk|g' twrp_HD65_Ultra.mk
           rm -f vendorsetup.sh
           python3 -c 'import re; f=open("device.mk"); s=f.read(); f.close(); s=re.sub(r"PRODUCT_STATIC_BOOT_CONTROL_HAL\s*[:+]?=.*?(?<!\\)\n", "", s, flags=re.S); open("device.mk","w").write(s)'
+          printf "\nBOARD_RAMDISK_USE_LZMA := true\nTW_EXTRA_LANGUAGES := false\n" >> BoardConfig.mk
 
       - name: Compile TWRP Boot Image
         run: |
