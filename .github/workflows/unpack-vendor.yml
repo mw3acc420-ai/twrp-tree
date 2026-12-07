@@ -25,4 +25,3 @@ jobs:
         with:
           name: unpacked-vendor-boot
           path: unpacked_vb/
-v
