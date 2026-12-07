@@ -21,7 +21,7 @@ jobs:
           repo init --depth=1 -u "$U_MANIFEST" -b twrp-12.1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
-      - name: Clone Device Tree & Fix Product Prefix
+      - name: Clone Device Tree & Fix Offsets + Display
         run: |
           U_DT=$(printf "https://%s/%s/%s.git" "github.com" "mw3acc420-ai" "twrp-tree")
           git clone "$U_DT" ~/twrp/device/vortex/HD65_Ultra
@@ -34,8 +34,20 @@ jobs:
           rm -f vendorsetup.sh
           python3 -c 'import re; f=open("device.mk"); s=f.read(); f.close(); s=re.sub(r"PRODUCT_STATIC_BOOT_CONTROL_HAL\s*[:+]?=.*?(?<!\\)\n", "", s, flags=re.S); open("device.mk","w").write(s)'
           sed -i 's/0xffff8000/0x40000000/g' BoardConfig.mk
+          sed -i 's/--ramdisk_offset 0x00008000/--ramdisk_offset 0x11a88000/g' BoardConfig.mk
+          sed -i 's/--tags_offset 0x00008000/--tags_offset 0x07808000/g' BoardConfig.mk
           sed -i 's/33554404/33554432/g' BoardConfig.mk
-          printf "\nBOARD_RAMDISK_USE_LZMA := true\nTW_EXTRA_LANGUAGES := false\n" >> BoardConfig.mk
+          cat << 'EOF' >> BoardConfig.mk
+
+          BOARD_RAMDISK_USE_LZMA := true
+          TW_EXTRA_LANGUAGES := false
+          TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
+          TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
+          TW_MAX_BRIGHTNESS := 255
+          TW_DEFAULT_BRIGHTNESS := 180
+          TW_NO_SCREEN_BLANK := true
+          EOF
+          cat BoardConfig.mk
 
       - name: Compile TWRP Boot Image
         run: |
