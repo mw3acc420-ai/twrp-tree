@@ -11,7 +11,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y cpio lz4 python3
           if [ -f vendor_boot.zip ]; then unzip vendor_boot.zip; fi
           VB_FILE=$(ls vendor_boot*.bin vendor_boot*.img 2>/dev/null | head -n 1)
-          U_MKBOOT=$(printf "https://%s/%s" "https://googlesource.com" "platform/system/tools/mkbootimg")
+          U_MKBOOT=$(printf "https://%s.%s/%s" "android" "googlesource.com" "platform/system/tools/mkbootimg")
           git clone --depth=1 "$U_MKBOOT" ~/mkbootimg
           mkdir -p unpacked_vb/ramdisk
           python3 ~/mkbootimg/unpack_bootimg.py --boot_img "$VB_FILE" --out unpacked_vb | tee unpacked_vb/header_info.txt
@@ -25,3 +25,4 @@ jobs:
         with:
           name: unpacked-vendor-boot
           path: unpacked_vb/
+v
