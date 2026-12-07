@@ -1,0 +1,22 @@
+name: Unpack Vendor Boot
+on: workflow_dispatch
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack vendor_boot
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpio lz4 python3
+          unzip vendor_boot.zip
+          git clone https://googlesource.com ~/mkbootimg
+          mkdir -p unpacked_vb/ramdisk
+          python3 ~/mkbootimg/unpack_bootimg.py --boot_img vendor_boot_trimmed.bin --out unpacked_vb | tee unpacked_vb/header_info.txt
+          cd unpacked_vb/ramdisk
+          lz4 -dc ../vendor_ramdisk* 2>/dev/null | cpio -idmv || gzip -dc ../vendor_ramdisk* 2>/dev/null | cpio -idmv || true
+          find . -maxdepth 4 | tee ../ramdisk_files.txt
+      - name: Upload Unpacked Vendor Boot
+        uses: actions/upload-artifact@v4
+        with:
+          name: unpacked-vendor-boot
+          path: unpacked_vb/
