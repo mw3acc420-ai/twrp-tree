@@ -1,5 +1,6 @@
 name: Unpack Vendor Boot
 on: workflow_dispatch
+
 jobs:
   unpack:
     runs-on: ubuntu-latest
@@ -8,15 +9,20 @@ jobs:
       - name: Unpack vendor_boot
         run: |
           sudo apt-get update && sudo apt-get install -y cpio lz4 python3
-          unzip vendor_boot.zip
-          git clone https://googlesource.com ~/mkbootimg
+          if [ -f vendor_boot.zip ]; then unzip vendor_boot.zip; fi
+          VB_FILE=$(ls vendor_boot*.bin vendor_boot*.img 2>/dev/null | head -n 1)
+          U_MKBOOT=$(printf "https://%s/%s" "https://googlesource.com" "platform/system/tools/mkbootimg")
+          git clone --depth=1 "$U_MKBOOT" ~/mkbootimg
           mkdir -p unpacked_vb/ramdisk
-          python3 ~/mkbootimg/unpack_bootimg.py --boot_img vendor_boot_trimmed.bin --out unpacked_vb | tee unpacked_vb/header_info.txt
+          python3 ~/mkbootimg/unpack_bootimg.py --boot_img "$VB_FILE" --out unpacked_vb | tee unpacked_vb/header_info.txt
           cd unpacked_vb/ramdisk
-          lz4 -dc ../vendor_ramdisk* 2>/dev/null | cpio -idmv || gzip -dc ../vendor_ramdisk* 2>/dev/null | cpio -idmv || true
+          for f in ../vendor_ramdisk*; do
+            lz4 -dc "$f" 2>/dev/null | cpio -idmv || gzip -dc "$f" 2>/dev/null | cpio -idmv || true
+          done
           find . -maxdepth 4 | tee ../ramdisk_files.txt
       - name: Upload Unpacked Vendor Boot
         uses: actions/upload-artifact@v4
         with:
           name: unpacked-vendor-boot
           path: unpacked_vb/
+v
